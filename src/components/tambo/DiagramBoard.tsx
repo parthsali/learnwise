@@ -5,15 +5,15 @@ import { useMemo } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
+import { Network, ArrowRight, Circle, Square, Diamond, Hexagon } from "lucide-react";
 
 export const diagramBoardSchema = z.object({
     title: z.string().default("Diagram").describe("Title"),
     nodes: z.array(z.object({
         id: z.string().default("node").describe("Node ID"),
         label: z.string().default("Node").describe("Node label"),
-        type: z.enum(["start", "end", "process", "decision"]).optional().default("process"),
-        x: z.number().default(0).describe("X position"),
-        y: z.number().default(0).describe("Y position"),
+        type: z.enum(["start", "end", "process", "decision", "input", "output"]).optional().default("process"),
+        description: z.string().optional().describe("Node description"),
     })).default([]).describe("Diagram nodes"),
     connections: z.array(z.object({
         from: z.string().default("").describe("From node ID"),
@@ -25,69 +25,103 @@ export const diagramBoardSchema = z.object({
 
 type DiagramBoardProps = z.infer<typeof diagramBoardSchema>;
 
-export function DiagramBoard({ title, nodes, connections, description }: DiagramBoardProps) {
-    // Calculate layout
-    const layout = useMemo(() => {
-        const cols = Math.ceil(Math.sqrt(nodes.length));
-        return nodes.map((node, i) => ({
-            ...node,
-            col: i % cols,
-            row: Math.floor(i / cols),
-        }));
-    }, [nodes]);
+const nodeIcons = {
+    start: Circle,
+    end: Circle,
+    process: Square,
+    decision: Diamond,
+    input: Hexagon,
+    output: Hexagon,
+};
 
-    const nodeStyles = {
-        start: "rounded-full bg-green-500/10 border-green-500/30 text-green-600",
-        end: "rounded-full bg-red-500/10 border-red-500/30 text-red-600",
-        process: "rounded-lg bg-muted border-border",
-        decision: "rotate-45 bg-amber-500/10 border-amber-500/30",
-    };
+const nodeStyles = {
+    start: "bg-emerald-500/10 border-emerald-500/40 text-emerald-600 dark:text-emerald-400",
+    end: "bg-rose-500/10 border-rose-500/40 text-rose-600 dark:text-rose-400",
+    process: "bg-violet-500/10 border-violet-500/40 text-violet-600 dark:text-violet-400",
+    decision: "bg-amber-500/10 border-amber-500/40 text-amber-600 dark:text-amber-400",
+    input: "bg-blue-500/10 border-blue-500/40 text-blue-600 dark:text-blue-400",
+    output: "bg-cyan-500/10 border-cyan-500/40 text-cyan-600 dark:text-cyan-400",
+};
+
+export function DiagramBoard({ title = "Diagram", nodes = [], connections = [], description }: DiagramBoardProps) {
+    // Empty state
+    if (!nodes || nodes.length === 0) {
+        return (
+            <Card className="w-full border border-border">
+                <CardHeader className="pb-3">
+                    <CardTitle className="text-lg font-semibold">{title}</CardTitle>
+                    {description && <p className="text-sm text-muted-foreground mt-1">{description}</p>}
+                </CardHeader>
+                <CardContent className="py-8 text-center text-muted-foreground">
+                    <Network className="h-8 w-8 mx-auto mb-2 opacity-50" />
+                    <p className="text-sm">No diagram nodes to display.</p>
+                </CardContent>
+            </Card>
+        );
+    }
 
     return (
         <Card className="w-full border border-border">
             <CardHeader className="pb-3">
                 <div className="flex items-center justify-between">
                     <CardTitle className="text-lg font-semibold">{title}</CardTitle>
-                    <Badge variant="outline" className="text-xs">{nodes.length} nodes</Badge>
+                    <Badge variant="outline" className="text-xs gap-1">
+                        <Network className="h-3 w-3" />
+                        {nodes.length} nodes
+                    </Badge>
                 </div>
-                {description && <p className="text-sm text-muted-foreground mt-1">{description}</p>}
+                {description && <p className="text-sm text-muted-foreground mt-2">{description}</p>}
             </CardHeader>
-            <CardContent>
-                <div className="relative p-4 rounded-lg bg-muted/30 min-h-[200px]">
-                    <div className="flex flex-wrap gap-4 justify-center">
-                        {layout.map((node, i) => (
-                            <div
-                                key={node.id}
-                                className={cn(
-                                    "relative px-4 py-3 border-2 min-w-[100px] text-center transition-all hover:shadow-md",
-                                    nodeStyles[node.type || "process"]
-                                )}
-                            >
-                                <span className={cn(
-                                    "text-sm font-medium",
-                                    node.type === "decision" && "-rotate-45 block"
-                                )}>
-                                    {node.label}
-                                </span>
-                            </div>
-                        ))}
-                    </div>
+            <CardContent className="space-y-4">
+                {/* Visual flow */}
+                <div className="p-4 rounded-xl bg-muted/30 border border-border/50">
+                    <div className="flex flex-wrap items-center justify-center gap-3">
+                        {nodes.map((node, i) => {
+                            const Icon = nodeIcons[node.type || "process"];
+                            const isLast = i === nodes.length - 1;
 
-                    {/* Connections list */}
-                    {connections && connections.length > 0 && (
-                        <div className="mt-4 pt-4 border-t border-border">
-                            <p className="text-xs text-muted-foreground uppercase tracking-wider mb-2">Connections</p>
-                            <div className="flex flex-wrap gap-2">
-                                {connections.map((conn, i) => (
-                                    <span key={i} className="text-xs px-2 py-1 rounded bg-muted">
-                                        {conn.from} → {conn.to}
-                                        {conn.label && <span className="text-muted-foreground ml-1">({conn.label})</span>}
-                                    </span>
-                                ))}
-                            </div>
-                        </div>
-                    )}
+                            return (
+                                <div key={node.id} className="flex items-center gap-3">
+                                    <div className={cn(
+                                        "relative group flex flex-col items-center gap-2 px-4 py-3 rounded-xl border-2 min-w-[120px] transition-all hover:shadow-lg cursor-default",
+                                        nodeStyles[node.type || "process"]
+                                    )}>
+                                        <Icon className="h-5 w-5" />
+                                        <span className="text-sm font-medium text-center">{node.label}</span>
+                                        {node.description && (
+                                            <span className="text-[10px] opacity-70 text-center max-w-[100px] truncate">
+                                                {node.description}
+                                            </span>
+                                        )}
+                                    </div>
+                                    {!isLast && (
+                                        <ArrowRight className="h-5 w-5 text-muted-foreground shrink-0" />
+                                    )}
+                                </div>
+                            );
+                        })}
+                    </div>
                 </div>
+
+                {/* Connections detail */}
+                {connections && connections.length > 0 && (
+                    <div className="space-y-2">
+                        <p className="text-xs text-muted-foreground uppercase tracking-wider font-medium">Flow</p>
+                        <div className="flex flex-wrap gap-2">
+                            {connections.map((conn, i) => (
+                                <div
+                                    key={i}
+                                    className="inline-flex items-center gap-2 text-xs px-3 py-1.5 rounded-full bg-muted border border-border"
+                                >
+                                    <span className="font-medium">{conn.from}</span>
+                                    <ArrowRight className="h-3 w-3" />
+                                    <span className="font-medium">{conn.to}</span>
+                                    {conn.label && <span className="text-muted-foreground">({conn.label})</span>}
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                )}
             </CardContent>
         </Card>
     );
