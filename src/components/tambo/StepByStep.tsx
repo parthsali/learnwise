@@ -24,13 +24,12 @@ export const stepByStepSchema = z.object({
 
 type StepByStepProps = z.infer<typeof stepByStepSchema>;
 
-export function StepByStep({ title, problem, steps, finalAnswer, subject }: StepByStepProps) {
+export function StepByStep({ title = "Solution", problem, steps = [], finalAnswer, subject = "math" }: StepByStepProps) {
     const [currentStep, setCurrentStep] = useState(0);
     const [completedSteps, setCompletedSteps] = useState<Set<number>>(new Set());
     const [expandedSteps, setExpandedSteps] = useState<Set<number>>(new Set([0]));
-    const [showAnswer, setShowAnswer] = useState(false);
 
-    const progress = (completedSteps.size / steps.length) * 100;
+    const progress = steps.length > 0 ? (completedSteps.size / steps.length) * 100 : 0;
 
     const toggleStep = (index: number) => {
         const newExpanded = new Set(expandedSteps);
@@ -48,6 +47,21 @@ export function StepByStep({ title, problem, steps, finalAnswer, subject }: Step
             setExpandedSteps(new Set([index + 1]));
         }
     };
+
+    // Empty state
+    if (!steps || steps.length === 0) {
+        return (
+            <Card className="w-full border border-border">
+                <CardHeader className="pb-3">
+                    <CardTitle className="text-lg font-semibold">{title}</CardTitle>
+                    {problem && <p className="text-sm text-muted-foreground mt-2">{problem}</p>}
+                </CardHeader>
+                <CardContent className="py-8 text-center text-muted-foreground">
+                    <p className="text-sm">No steps available yet.</p>
+                </CardContent>
+            </Card>
+        );
+    }
 
     return (
         <Card className="w-full border border-border">
