@@ -15,6 +15,7 @@ import { StepByStep, stepByStepSchema } from "./StepByStep";
 import { ComparisonTable, comparisonTableSchema } from "./ComparisonTable";
 import { DiagramBoard, diagramBoardSchema } from "./DiagramBoard";
 import { FormulaRenderer, formulaRendererSchema } from "./FormulaRenderer";
+import { CodeDebugger, codeDebuggerSchema } from "./CodeDebugger";
 
 // Export all Tambo components registration
 export const tamboComponents: TamboComponent[] = [
@@ -93,6 +94,12 @@ export const tamboComponents: TamboComponent[] = [
     component: FormulaRenderer,
     propsSchema: formulaRendererSchema,
   },
+  {
+    name: "CodeDebugger",
+    description: "Step-by-step code debugger and dry-run visualizer. Use when explaining how code executes, showing variable states at each step, or doing a dry run of an algorithm. Highlights current line, tracks variable values, shows console output. Great for debugging tutorials and algorithm walkthroughs.",
+    component: CodeDebugger,
+    propsSchema: codeDebuggerSchema,
+  },
 ];
 
 // Export individual components for direct use
@@ -110,6 +117,7 @@ export { StepByStep, stepByStepSchema } from "./StepByStep";
 export { ComparisonTable, comparisonTableSchema } from "./ComparisonTable";
 export { DiagramBoard, diagramBoardSchema } from "./DiagramBoard";
 export { FormulaRenderer, formulaRendererSchema } from "./FormulaRenderer";
+export { CodeDebugger, codeDebuggerSchema } from "./CodeDebugger";
 
 // Export interactable components (these are registered differently via withInteractable)
 export { StudyNotesBase, studyNotesBaseSchema } from "./StudyNotes";
