@@ -8,12 +8,12 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "LearnWise AI Tutor | Interactive Learning with Generative UI",
+  title: "Learnwise AI Tutor | Interactive Learning with Generative UI",
   description: "Your AI-powered learning companion. Ask anything and get interactive visualizations, quizzes, and explanations powered by Tambo Generative UI.",
   keywords: ["AI tutor", "learning", "education", "generative UI", "interactive learning", "Tambo"],
-  authors: [{ name: "LearnWise Team" }],
+  authors: [{ name: "Learnwise Team" }],
   openGraph: {
-    title: "LearnWise AI Tutor",
+    title: "Learnwise AI Tutor",
     description: "Interactive learning powered by AI and Generative UI",
     type: "website",
   },

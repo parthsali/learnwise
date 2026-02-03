@@ -23,7 +23,7 @@ export function TamboWrapper({ children }: TamboWrapperProps) {
             contextHelpers={{
                 currentSubject: () => ({
                     key: "currentSubject",
-                    value: "The user is learning with LearnWise AI Tutor. Help them learn effectively by using appropriate visual components.",
+                    value: "The user is learning with Learnwise AI Tutor. Help them learn effectively by using appropriate visual components.",
                 }),
                 learningStyle: () => ({
                     key: "learningStyle",
