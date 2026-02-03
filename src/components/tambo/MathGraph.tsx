@@ -23,10 +23,12 @@ type MathGraphProps = z.infer<typeof mathGraphSchema>;
 
 const defaultColors = ["#8b5cf6", "#ef4444", "#10b981", "#f59e0b", "#3b82f6"];
 
-export function MathGraph({ equations, xMin = -10, xMax = 10, title, showGrid = true }: MathGraphProps) {
+export function MathGraph({ equations = [], xMin = -10, xMax = 10, title = "Function Graph", showGrid = true }: MathGraphProps) {
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const [scale, setScale] = useState(1);
     const [offset, setOffset] = useState({ x: 0, y: 0 });
+
+    const hasEquations = equations && equations.length > 0;
 
     useEffect(() => {
         const canvas = canvasRef.current;
@@ -142,18 +144,22 @@ export function MathGraph({ equations, xMin = -10, xMax = 10, title, showGrid = 
                 </div>
                 {/* Legend */}
                 <div className="p-3 border-t border-border flex flex-wrap gap-3">
-                    {equations.map((eq, i) => (
-                        <div key={i} className="flex items-center gap-2 text-sm">
-                            <div
-                                className="w-3 h-0.5 rounded-full"
-                                style={{ backgroundColor: eq.color || defaultColors[i % defaultColors.length] }}
-                            />
-                            <span className="font-mono text-muted-foreground">
-                                y = {eq.expression}
-                            </span>
-                            {eq.label && <span className="text-xs text-muted-foreground">({eq.label})</span>}
-                        </div>
-                    ))}
+                    {hasEquations ? (
+                        equations.map((eq, i) => (
+                            <div key={i} className="flex items-center gap-2 text-sm">
+                                <div
+                                    className="w-3 h-0.5 rounded-full"
+                                    style={{ backgroundColor: eq.color || defaultColors[i % defaultColors.length] }}
+                                />
+                                <span className="font-mono text-muted-foreground">
+                                    y = {eq.expression}
+                                </span>
+                                {eq.label && <span className="text-xs text-muted-foreground">({eq.label})</span>}
+                            </div>
+                        ))
+                    ) : (
+                        <p className="text-sm text-muted-foreground">No equations to display. Try asking me to graph a function!</p>
+                    )}
                 </div>
             </CardContent>
         </Card>
