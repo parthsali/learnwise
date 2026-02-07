@@ -225,44 +225,43 @@ export const codeExecutorTool: TamboTool = {
     }),
 };
 
-// Documentation search tool (Simulated MCP)
-// Documentation search tool (MCP via Server Action)
-import { searchDocsAction } from "@/app/actions";
+// Wikipedia search tool (Real MCP via Server Action)
+import { searchWikipediaAction } from "@/app/actions";
 
-export const docsSearchTool: TamboTool = {
-    name: "searchDocs",
-    description: "Searches the official documentation for Tambo, Next.js, React, and Tailwind CSS. Use this to find implementation details, API references, or component usage examples. This tool runs on the server.",
-    tool: async (params: { query: string; library: "tambo" | "nextjs" | "react" | "tailwind" }) => {
+export const wikipediaTool: TamboTool = {
+    name: "searchWikipedia",
+    description: "Searches Wikipedia for a given topic. Use this to find real-world information, definitions, history, or summaries about any subject. This tool runs on the server.",
+    tool: async (params: { query: string }) => {
         // Call the Next.js Server Action
-        const result = await searchDocsAction(params);
+        const result = await searchWikipediaAction(params.query);
 
         if (!result.success) {
             return {
                 message: result.error || "Search failed.",
                 query: params.query,
-                library: params.library,
             };
         }
 
         return {
             success: true,
-            title: result.docTitle,
+            title: result.title,
             content: result.content,
-            source: result.source,
-            query: result.query,
+            description: result.description,
+            thumbnail: result.thumbnail,
+            url: result.url,
         };
     },
     inputSchema: z.object({
-        query: z.string().describe("The search query"),
-        library: z.enum(["tambo", "nextjs", "react", "tailwind"]).describe("The library to search"),
+        query: z.string().describe("The topic to search for on Wikipedia"),
     }),
     outputSchema: z.object({
         success: z.boolean().optional(),
         title: z.string().optional(),
         content: z.string().optional(),
-        source: z.string().optional(),
+        description: z.string().optional(),
+        thumbnail: z.string().optional(),
+        url: z.string().optional(),
         message: z.string().optional(),
-        query: z.string().optional(),
     }),
 };
 
@@ -272,5 +271,5 @@ export const tamboTools: TamboTool[] = [
     equationSolverTool,
     definitionTool,
     codeExecutorTool,
-    docsSearchTool,
+    wikipediaTool,
 ];
