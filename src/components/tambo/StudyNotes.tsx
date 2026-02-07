@@ -18,6 +18,8 @@ export const studyNotesSchema = z.object({
     })).default([]),
 });
 
+export const studyNotesBaseSchema = studyNotesSchema;
+
 type StudyNotesProps = z.infer<typeof studyNotesSchema>;
 
 // Import hook for interaction
