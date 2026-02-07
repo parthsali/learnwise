@@ -16,6 +16,8 @@ import { ComparisonTable, comparisonTableSchema } from "./ComparisonTable";
 import { DiagramBoard, diagramBoardSchema } from "./DiagramBoard";
 import { FormulaRenderer, formulaRendererSchema } from "./FormulaRenderer";
 import { CodeDebugger, codeDebuggerSchema } from "./CodeDebugger";
+import { StudyNotes, studyNotesSchema } from "./StudyNotes";
+import { ProgressTracker, progressTrackerSchema } from "./ProgressTracker";
 
 // Export all Tambo components registration
 export const tamboComponents: TamboComponent[] = [
@@ -99,6 +101,19 @@ export const tamboComponents: TamboComponent[] = [
     description: "Step-by-step code debugger and dry-run visualizer. Use when explaining how code executes, showing variable states at each step, or doing a dry run of an algorithm. Highlights current line, tracks variable values, shows console output. Great for debugging tutorials and algorithm walkthroughs.",
     component: CodeDebugger,
     propsSchema: codeDebuggerSchema,
+  },
+  // Interactive Components
+  {
+    name: "StudyNotes",
+    description: "Interactive study notes application. Use when the user wants to take notes, summarize a topic, or create a study guide. The AI can pre-populate notes based on the conversation.",
+    component: StudyNotes,
+    propsSchema: studyNotesSchema,
+  },
+  {
+    name: "ProgressTracker",
+    description: "Visual progress tracker with XP and streaks. Use to show the user's learning progress on a topic, gamify the experience, or track completion of a curriculum. AI can update progress and award badges.",
+    component: ProgressTracker,
+    propsSchema: progressTrackerSchema,
   },
 ];
 
