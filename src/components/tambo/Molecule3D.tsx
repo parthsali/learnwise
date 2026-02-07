@@ -23,7 +23,7 @@ export const molecule3DSchema = z.object({
     formula: z.string().optional().describe("Chemical formula e.g. H2O"),
     atoms: z.array(z.object({
         element: z.string().default("C").describe("Element symbol e.g. H, O, C"),
-        position: z.tuple([z.number(), z.number(), z.number()]).describe("[x, y, z] coordinates"),
+        position: z.array(z.number()).default([0, 0, 0]).describe("[x, y, z] coordinates"),
     })).default([]).describe("Array of atoms with positions"),
     bonds: z.array(z.object({
         from: z.number().default(0).describe("Index of first atom"),
@@ -73,7 +73,11 @@ function BondMesh({ from, to }: { from: [number, number, number]; to: [number, n
     );
 }
 
-function MoleculeScene({ atoms, bonds }: { atoms: Molecule3DProps["atoms"]; bonds?: Molecule3DProps["bonds"] }) {
+const getPosition = (pos: number[]): [number, number, number] => {
+    return [pos[0] ?? 0, pos[1] ?? 0, pos[2] ?? 0];
+};
+
+export function MoleculeScene({ atoms, bonds }: { atoms: Molecule3DProps["atoms"]; bonds?: Molecule3DProps["bonds"] }) {
     const groupRef = useRef<THREE.Group>(null);
     useFrame(() => { if (groupRef.current) groupRef.current.rotation.y += 0.003; });
 
@@ -89,10 +93,10 @@ function MoleculeScene({ atoms, bonds }: { atoms: Molecule3DProps["atoms"]; bond
     return (
         <group ref={groupRef}>
             {atoms.map((atom, i) => (
-                <AtomMesh key={i} element={atom.element} position={atom.position} index={i} />
+                <AtomMesh key={i} element={atom.element} position={getPosition(atom.position)} index={i} />
             ))}
             {validBonds.map((bond, i) => (
-                <BondMesh key={i} from={atoms[bond.from].position} to={atoms[bond.to].position} />
+                <BondMesh key={i} from={getPosition(atoms[bond.from].position)} to={getPosition(atoms[bond.to].position)} />
             ))}
         </group>
     );

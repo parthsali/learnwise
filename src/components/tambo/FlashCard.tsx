@@ -30,8 +30,6 @@ export function FlashCard({ title, cards, shuffle }: FlashCardProps) {
         shuffle ? [...Array(cards.length).keys()].sort(() => Math.random() - 0.5) : [...Array(cards.length).keys()]
     );
 
-    const current = cards[cardOrder[currentIndex]];
-
     const handleNext = () => {
         if (currentIndex < cards.length - 1) {
             setCurrentIndex(currentIndex + 1);
@@ -57,6 +55,22 @@ export function FlashCard({ title, cards, shuffle }: FlashCardProps) {
         setCurrentIndex(0);
         setIsFlipped(false);
     };
+
+    if (!cards || cards.length === 0) {
+        return (
+            <Card className="w-full border border-border">
+                <CardHeader className="pb-3">
+                    <CardTitle className="text-lg font-semibold">{title}</CardTitle>
+                </CardHeader>
+                <CardContent className="py-8 text-center text-muted-foreground">
+                    <p>No flashcards available.</p>
+                </CardContent>
+            </Card>
+        );
+    }
+
+    const current = cards[cardOrder[currentIndex]];
+    if (!current) return null;
 
     return (
         <Card className="w-full border border-border">

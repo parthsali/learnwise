@@ -27,7 +27,7 @@ export function TamboWrapper({ children }: TamboWrapperProps) {
                 }),
                 learningStyle: () => ({
                     key: "learningStyle",
-                    value: "Prefer interactive visualizations, quizzes, and hands-on examples. Use generative components whenever appropriate.",
+                    value: "Prefer interactive visualizations, quizzes, and hands-on examples. Use generative components whenever appropriate. When using CodeDebugger, YOU MUST PROVIDE THE FULL CODE AND A COMPREHENSIVE LIST OF EXECUTION STEPS.",
                 }),
             }}
         >

@@ -53,7 +53,7 @@ export function Quiz({ title, subject, questions = [], difficulty = "medium" }: 
         newAnswers[currentQuestion] = selectedAnswer;
         setAnswers(newAnswers);
         setShowResult(true);
-    }, [selectedAnswer, question?.correctAnswer, answers, currentQuestion]);
+    }, [selectedAnswer, question, answers, currentQuestion]);
 
     const handleNextQuestion = useCallback(() => {
         if (currentQuestion < questions.length - 1) {
