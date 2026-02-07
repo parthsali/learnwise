@@ -226,24 +226,30 @@ export const codeExecutorTool: TamboTool = {
 };
 
 // Documentation search tool (Simulated MCP)
+// Documentation search tool (MCP via Server Action)
+import { searchDocsAction } from "@/app/actions";
+
 export const docsSearchTool: TamboTool = {
     name: "searchDocs",
-    description: "Searches the official documentation for Tambo, Next.js, React, and Tailwind CSS. Use this to find implementation details, API references, or component usage examples.",
+    description: "Searches the official documentation for Tambo, Next.js, React, and Tailwind CSS. Use this to find implementation details, API references, or component usage examples. This tool runs on the server.",
     tool: async (params: { query: string; library: "tambo" | "nextjs" | "react" | "tailwind" }) => {
-        // In a real MCP integration, this would query a vector database or external search API
-        const mockResponses = {
-            tambo: "Tambo SDK allows building generative UI with React. Key concepts: 1. useTamboThread for chat state. 2. TamboProvider for context. 3. Generative Components for rich UI. 4. Local Tools for client-side logic.",
-            nextjs: "Next.js App Router uses Server Components by default. Use 'use client' for interactive components. File-based routing is in src/app.",
-            react: "React 19 introduces Actions and new hooks. useEffect dependencies must be exhaustive.",
-            tailwind: "Tailwind CSS utility classes. Use 'break-all' for text wrapping. New gradient syntax: 'bg-linear-to-r'.",
-        };
+        // Call the Next.js Server Action
+        const result = await searchDocsAction(params);
+
+        if (!result.success) {
+            return {
+                message: result.error || "Search failed.",
+                query: params.query,
+                library: params.library,
+            };
+        }
 
         return {
             success: true,
-            query: params.query,
-            library: params.library,
-            result: mockResponses[params.library] || "Documentation not found.",
-            source: `https://${params.library}.com/docs`,
+            title: result.docTitle,
+            content: result.content,
+            source: result.source,
+            query: result.query,
         };
     },
     inputSchema: z.object({
@@ -251,9 +257,12 @@ export const docsSearchTool: TamboTool = {
         library: z.enum(["tambo", "nextjs", "react", "tailwind"]).describe("The library to search"),
     }),
     outputSchema: z.object({
-        success: z.boolean(),
-        result: z.string(),
-        source: z.string(),
+        success: z.boolean().optional(),
+        title: z.string().optional(),
+        content: z.string().optional(),
+        source: z.string().optional(),
+        message: z.string().optional(),
+        query: z.string().optional(),
     }),
 };
 
