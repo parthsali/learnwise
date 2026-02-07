@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@plugin "@tailwindcss/typography";
 @import "tw-animate-css";
 
 @custom-variant dark (&:is(.dark *));
@@ -176,7 +177,7 @@
 
   /* Gradient text */
   .gradient-text {
-    @apply bg-clip-text text-transparent bg-gradient-to-r from-violet-500 to-purple-600;
+    @apply bg-clip-text text-transparent bg-linear-to-r from-violet-500 to-purple-600;
   }
 
   /* Glass effect */
