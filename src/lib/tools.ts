@@ -225,15 +225,15 @@ export const codeExecutorTool: TamboTool = {
     }),
 };
 
-// Wikipedia search tool (Real MCP via Server Action)
-import { searchWikipediaAction } from "@/app/actions";
+// Web search tool (Real MCP using DuckDuckGo via Server Action)
+import { searchGoogleAction } from "@/app/actions";
 
-export const wikipediaTool: TamboTool = {
-    name: "searchWikipedia",
-    description: "Searches Wikipedia for a given topic. Use this to find real-world information, definitions, history, or summaries about any subject. This tool runs on the server.",
+export const webSearchTool: TamboTool = {
+    name: "webSearch",
+    description: "Performs a web search to find real-time information, answers, and related topics. Use this for general queries, current events, or when detailed Wikipedia articles are not needed.",
     tool: async (params: { query: string }) => {
         // Call the Next.js Server Action
-        const result = await searchWikipediaAction(params.query);
+        const result = await searchGoogleAction(params.query);
 
         if (!result.success) {
             return {
@@ -246,21 +246,21 @@ export const wikipediaTool: TamboTool = {
             success: true,
             title: result.title,
             content: result.content,
-            description: result.description,
-            thumbnail: result.thumbnail,
+            source: result.source,
             url: result.url,
+            related: result.related
         };
     },
     inputSchema: z.object({
-        query: z.string().describe("The topic to search for on Wikipedia"),
+        query: z.string().describe("The search query"),
     }),
     outputSchema: z.object({
         success: z.boolean().optional(),
         title: z.string().optional(),
         content: z.string().optional(),
-        description: z.string().optional(),
-        thumbnail: z.string().optional(),
+        source: z.string().optional(),
         url: z.string().optional(),
+        related: z.array(z.object({ text: z.string(), url: z.string() })).optional(),
         message: z.string().optional(),
     }),
 };
@@ -271,5 +271,5 @@ export const tamboTools: TamboTool[] = [
     equationSolverTool,
     definitionTool,
     codeExecutorTool,
-    wikipediaTool,
+    webSearchTool,
 ];

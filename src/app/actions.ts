@@ -2,45 +2,44 @@
 
 import { z } from "zod";
 
-// Real-world MCP use case: Fetching live knowledge from Wikipedia
-export async function searchWikipediaAction(query: string) {
+// Google-like Search MCP use case: Fetching live web results using DuckDuckGo
+export async function searchGoogleAction(query: string) {
     try {
-        // 1. Search for the term to get the best matching title
-        const searchRes = await fetch(
-            `https://en.wikipedia.org/w/api.php?action=opensearch&search=${encodeURIComponent(query)}&limit=1&namespace=0&format=json`
-        );
-        const searchData = await searchRes.json();
-        const title = searchData[1][0];
-
-        if (!title) {
-            return { success: false, error: "No Wikipedia article found." };
-        }
-
-        // 2. Fetch the summary for that title
-        const summaryRes = await fetch(
-            `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title)}`
+        const response = await fetch(
+            `https://api.duckduckgo.com/?q=${encodeURIComponent(query)}&format=json&no_html=1&skip_disambig=1`
         );
 
-        if (!summaryRes.ok) {
-            return { success: false, error: "Failed to fetch article summary." };
+        if (!response.ok) {
+            return { success: false, error: "Search service unavailable." };
         }
 
-        const summaryData = await summaryRes.json();
+        const data = await response.json();
+
+        // Extract relevant data
+        const abstract = data.AbstractText;
+        const source = data.AbstractSource;
+        const url = data.AbstractURL;
+        const heading = data.Heading;
+        const relatedTopics = data.RelatedTopics ? data.RelatedTopics.slice(0, 3).map((topic: any) => ({
+            text: topic.Text,
+            url: topic.FirstURL
+        })).filter((t: any) => t.text) : [];
+
+        if (!abstract && relatedTopics.length === 0) {
+            return { success: false, error: "No direct answer found. Try a more specific query." };
+        }
 
         return {
             success: true,
-            title: summaryData.title,
-            content: summaryData.extract,
-            description: summaryData.description,
-            thumbnail: summaryData.thumbnail?.source,
-            url: summaryData.content_urls.desktop.page
+            title: heading,
+            content: abstract || "See related topics below.",
+            source: source,
+            url: url,
+            related: relatedTopics
         };
 
     } catch (error) {
-        console.error("Wikipedia MCP Error:", error);
+        console.error("Search MCP Error:", error);
         return { success: false, error: "External API error." };
     }
 }
-
-
-
